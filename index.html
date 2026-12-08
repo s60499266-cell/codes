@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeSpace — Learn by making</title>
+  <style>
+    :root {
+      --bg: #07090f;
+      --sidebar: #0b0e17;
+      --card: #101522;
+      --card-2: #151c2e;
+      --border: #1e2638;
+      --text: #f1f5f9;
+      --muted: #8b9bb4;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --ok: #22c55e;
+      --err: #ef4444;
+      --warn: #eab308;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 245px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--sidebar);
+      border-inline-end: 1px solid var(--border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--ok);
+      color: #051109;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 15px;
+      margin: 0;
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .nav-group-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      padding: 8px 10px 4px;
+      text-transform: uppercase;
+    }
+
+    .side-btn {
+      width: 100%;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 8px 10px;
+      text-align: start;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      margin-bottom: 2px;
+    }
+
+    .side-btn:hover {
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .side-btn.active {
+      background: var(--card-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .count-pill {
+      background: var(--card-2);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .streak-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .streak-dot {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--ok);
+      letter-spacing: 0.5px;
+    }
+
+    .profile-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Main Area */
+    .main-area {
+      padding: 20px 24px 56px;
+      max-width: 1320px;
+      width: 100%;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    button.btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    button.btn-done {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--ok);
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    input, select, textarea {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 13px;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .toolbar input, .toolbar select {
+      width: auto;
+      min-width: 180px;
+      flex: 1 1 180px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+
+    .kpi-card small {
+      display: block;
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+
+    .kpi-card strong {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--card-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .stage-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12.5px;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .section-panel {
+      display: none;
+    }
+
+    .section-panel.active {
+      display: block;
+    }
+
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 20px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stage-header h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .course-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .course-card.done {
+      border-color: rgba(34, 197, 94, 0.55);
+    }
+
+    .course-card.locked {
+      opacity: 0.65;
+      border-style: dashed;
+    }
+
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .tag-chip {
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.4px;
+    }
+
+    .card-title {
+      margin: 0 0 6px;
+      font-size: 15.5px;
+      font-weight: 800;
+    }
+
+    .card-desc {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .card-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    pre {
+      direction: ltr;
+      text-align: left;
+      background: #05070c;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px;
+      overflow-x: auto;
+      font-size: 12px;
+      margin: 10px 0 0;
+      font-family: Consolas, monospace;
+    }
+
+    .quiz-box {
+      background: var(--sidebar);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      margin-top: 10px;
+    }
+
+    .opt-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 6px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .opt-label input {
+      width: auto;
+    }
+
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .lab-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    textarea.lab-editor {
+      direction: ltr;
+      text-align: left;
+      min-height: 250px;
+      background: #05070c;
+      color: #f8fafc;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+    }
+
+    iframe.lab-frame {
+      width: 100%;
+      min-height: 250px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .q-card {
+      background: var(--sidebar);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .q-opt {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-inline-end: 16px;
+      margin-top: 6px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .q-opt input {
+      width: auto;
+    }
+
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .ok { color: var(--ok); font-weight: 700; }
+    .err { color: var(--err); font-weight: 700; }
+    .warn { color: var(--warn); font-weight: 700; }
+
+    @media (max-width: 860px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand-row">
+          <div class="brand-mark" id="sideBadge">&lt;/&gt;</div>
+          <div>
+            <h1 class="brand-name" id="sideBrandName">CodeSpace</h1>
+            <div class="brand-tag" id="sideBrandSub">Learn by making</div>
+          </div>
+        </div>
+
+        <div class="nav-group-title" id="grpWorkspace">WORKSPACE</div>
+        <button type="button" class="side-btn active" data-panel="overviewPanel" id="navOverview">
+          <span>Overview</span>
+        </button>
+        <button type="button" class="side-btn" data-panel="overviewPanel" id="navExplore">
+          <span>Explore lessons</span>
+          <span class="count-pill" id="sideTotalCount">15</span>
+        </button>
+        <button type="button" class="side-btn" data-panel="labPanel" id="navLab">
+          <span>Code lab</span>
+        </button>
+        <button type="button" class="side-btn" data-panel="builderPanel" id="navBuilder">
+          <span>Add &amp; customize</span>
+        </button>
+        <button type="button" class="side-btn" data-panel="quizPanel" id="navQuiz">
+          <span>Daily challenge</span>
+        </button>
+
+        <div class="nav-group-title" id="grpYourSpace">YOUR SPACE</div>
+        <button type="button" class="side-btn" data-panel="progressPanel" id="navProgress">
+          <span>Progress</span>
+        </button>
+        <button type="button" class="side-btn" data-panel="authPanel" id="navAccount">
+          <span>Account</span>
+        </button>
+
+        <div class="streak-box">
+          <div class="streak-dot">● LITTLE BY LITTLE</div>
+          <div class="muted" style="margin-top:4px;" id="streakText">Solve each lesson quiz to unlock the next lesson.</div>
+        </div>
+      </div>
+
+      <div class="profile-box" id="sidebarProfileBtn" style="cursor:pointer;">
+        <div class="avatar" id="sideAvatar">M</div>
+        <div>
+          <div style="font-size:12.5px;font-weight:800;" id="sideUserTitle">My learning space</div>
+          <div class="muted" id="sideUserSub">Guest • Level 1</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <div class="top-bar">
+        <div>
+          <strong id="pageHeadline" style="font-size:17px;">Overview</strong>
+          <div class="muted" id="pageSubline">15 interactive lessons across HTML, JS, and C++</div>
+        </div>
+        <div class="top-actions">
+          <button type="button" id="langBtn">عربي</button>
+          <button type="button" id="resetBtn">Reset progress</button>
+          <button type="button" class="btn-primary" id="quickAddBtn">+ Add lesson</button>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <small id="kpiUserLbl">Active user</small>
+          <strong id="kpiUser">Guest</strong>
+        </div>
+        <div class="kpi-card">
+          <small id="kpiDoneLbl">Completed lessons</small>
+          <strong id="kpiDone">0 / 15</strong>
+        </div>
+        <div class="kpi-card">
+          <small id="kpiPctLbl">Completion</small>
+          <strong id="kpiPct">0%</strong>
+        </div>
+        <div class="kpi-card">
+          <small id="kpiQuizLbl">Challenge score</small>
+          <strong id="kpiQuiz">Not taken</strong>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <!-- 1. Overview / Lessons Grid -->
+      <section class="section-panel active" id="overviewPanel">
+        <div class="stage-pills" id="stagePills"></div>
+
+        <div class="toolbar">
+          <input type="text" id="searchInp" placeholder="Search lessons or language..." />
+          <select id="langSel">
+            <option value="ALL">All languages</option>
+          </select>
+        </div>
+
+        <div id="stagesList"></div>
+      </section>
+
+      <!-- 2. Code Lab -->
+      <section class="section-panel" id="labPanel">
+        <div class="panel-card">
+          <h2 style="margin:0 0 4px;" id="labHeading">Live Code Lab</h2>
+          <p class="muted" style="margin:0 0 12px;" id="labDesc">Click Try on any unlocked lesson or edit code directly and run.</p>
+          <div class="lab-split">
+            <div>
+              <textarea class="lab-editor" id="codeEditor"></textarea>
+              <div class="toolbar" style="margin-top:10px;margin-bottom:0;">
+                <button type="button" class="btn-primary" id="runCodeBtn">Run code</button>
+                <button type="button" id="copyCodeBtn">Copy</button>
+                <span class="muted" id="copyStatus"></span>
+              </div>
+            </div>
+            <iframe class="lab-frame" id="codePreview" title="Preview"></iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Daily / Stage Quiz -->
+      <section class="section-panel" id="quizPanel">
+        <div class="panel-card">
+          <div class="toolbar" style="justify-content:space-between;">
+            <div>
+              <h2 style="margin:0;" id="quizHeading">Daily &amp; Stage Challenge</h2>
+              <p class="muted" style="margin:2px 0 0;" id="quizDesc">Answer questions by stage or full course and save your score.</p>
+            </div>
+            <select id="quizStageSel"></select>
+          </div>
+
+          <form id="fullQuizForm">
+            <div id="fullQuizList"></div>
+            <div class="toolbar" style="margin-top:12px;margin-bottom:0;">
+              <button type="submit" class="btn-primary" id="submitFullQuizBtn">Check score</button>
+              <button type="button" id="clearFullQuizBtn">Clear</button>
+            </div>
+          </form>
+          <p id="fullQuizResult" style="margin:12px 0 0;"></p>
+        </div>
+      </section>
+
+      <!-- 4. Progress -->
+      <section class="section-panel" id="progressPanel">
+        <div class="panel-card">
+          <h2 style="margin:0 0 6px;" id="progHeading">Learning Progress</h2>
+          <p class="muted" id="progDetails"></p>
+        </div>
+      </section>
+
+      <!-- 5. Account -->
+      <section class="section-panel" id="authPanel">
+        <div class="panel-card">
+          <h2 style="margin:0 0 6px;" id="authHeading">Account</h2>
+          <p class="muted" id="authDesc">Sign in or create an account to store progress locally in this browser.</p>
+
+          <div id="authOutBox">
+            <div class="toolbar">
+              <input type="text" id="authUser" placeholder="Username" />
+              <input type="password" id="authPass" placeholder="Password (4+ chars)" />
+              <button type="button" class="btn-primary" id="loginBtn">Sign in</button>
+              <button type="button" id="registerBtn">Create account</button>
+            </div>
+            <p id="authFeedback" class="muted" style="margin:0;"></p>
+          </div>
+
+          <div id="authInBox" style="display:none;">
+            <p style="margin:0 0 6px;"><strong id="currentAccountLabel"></strong></p>
+            <p class="muted" style="margin:0 0 12px;" id="currentAccountStats"></p>
+            <button type="button" id="logoutBtn">Sign out</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Add & Customize -->
+      <section class="section-panel" id="builderPanel">
+        <div class="panel-card">
+          <h2 style="margin:0 0 6px;" id="builderHeading">Flexible Builder — Add Stages, Lessons &amp; Export JSON</h2>
+          <p class="muted" style="margin:0 0 14px;" id="builderDesc">Customize branding, add new stages or lessons with unlock quizzes, or export/import JSON.</p>
+
+          <h3 style="margin:0 0 8px;">1. Branding</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label>Site Name</label>
+              <input type="text" id="cfgNameInp" />
+            </div>
+            <div class="field">
+              <label>Subline</label>
+              <input type="text" id="cfgSubInp" />
+            </div>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="btn-primary" id="saveCfgBtn">Save branding</button>
+            <span class="muted" id="cfgMsg"></span>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+
+          <h3 style="margin:0 0 8px;">2. Add Stage</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label>Stage Title (EN)</label>
+              <input type="text" id="stEnInp" placeholder="e.g. Stage 4: Mini Apps" />
+            </div>
+            <div class="field">
+              <label>Stage Title (AR)</label>
+              <input type="text" id="stArInp" placeholder="مثال: المرحلة 4: تطبيقات" />
+            </div>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="btn-primary" id="addStageBtn">Add stage</button>
+            <span class="muted" id="stageMsg"></span>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+
+          <h3 style="margin:0 0 8px;">3. Add Lesson</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label>Stage</label>
+              <select id="lsStageSel"></select>
+            </div>
+            <div class="field">
+              <label>Language (HTML / JS / CPP / PY)</label>
+              <input type="text" id="lsLangInp" value="HTML" />
+            </div>
+            <div class="field">
+              <label>Badge Label</label>
+              <input type="text" id="lsBadgeInp" value="PRACTICE" />
+            </div>
+            <div class="field">
+              <label>Lesson Title</label>
+              <input type="text" id="lsTitleInp" placeholder="Lesson title" />
+            </div>
+            <div class="field">
+              <label>Short Description</label>
+              <input type="text" id="lsDescInp" placeholder="What this lesson covers" />
+            </div>
+            <div class="field">
+              <label>Runnable in Code Lab?</label>
+              <select id="lsRunSel">
+                <option value="true">Yes (HTML / JS)</option>
+                <option value="false">No (Code view only)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:10px;">
+            <label>Lesson Code</label>
+            <textarea id="lsCodeInp" rows="3" style="direction:ltr;text-align:left;font-family:Consolas,monospace;" placeholder="<p>Hello</p>"></textarea>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label>Unlock Quiz Question</label>
+              <input type="text" id="lsQuizQInp" placeholder="Question text" />
+            </div>
+            <div class="field">
+              <label>Correct Option</label>
+              <input type="text" id="lsOptOkInp" placeholder="Correct answer" />
+            </div>
+            <div class="field">
+              <label>Wrong Option</label>
+              <input type="text" id="lsOptNoInp" placeholder="Wrong answer" />
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <button type="button" class="btn-primary" id="addLessonBtn">Add lesson</button>
+            <span class="muted" id="lessonMsg"></span>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+
+          <h3 style="margin:0 0 8px;">4. Export / Import JSON</h3>
+          <div class="toolbar">
+            <button type="button" class="btn-primary" id="exportJsonBtn">Export JSON</button>
+            <button type="button" id="importJsonBtn">Import JSON</button>
+            <button type="button" id="resetDefaultDataBtn">Restore defaults</button>
+          </div>
+          <textarea id="jsonBox" rows="4" style="direction:ltr;text-align:left;font-family:Consolas,monospace;"></textarea>
+          <p id="jsonMsg" class="muted" style="margin:6px 0 0;"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const DEFAULT_CONFIG = {
+      siteName: "CodeSpace",
+      subLine: "Learn by making",
+      badgeText: "</>"
+    };
+
+    const DEFAULT_STAGES = [
+      { id: 1, titleEn: "01 • Core Foundations", titleAr: "المرحلة 1 • الأساسيات" },
+      { id: 2, titleEn: "02 • Logic & Interactivity", titleAr: "المرحلة 2 • المنطق والتفاعل" },
+      { id: 3, titleEn: "03 • Structures & Functions", titleAr: "المرحلة 3 • الهياكل والدوال" }
+    ];
+
+    /* 5 دروس لكل لغة (5 HTML + 5 JS + 5 CPP = 15 درساً) */
+    const DEFAULT_LESSONS = [
+      {
+        id: "s1-l1", stage: 1, order: 1, lang: "HTML", badge: "WEB BASICS", icon: "<>",
+        titleEn: "Headings & Paragraphs", titleAr: "العناوين والفقرات في HTML",
+        descEn: "Structure clean headings and readable text blocks.", descAr: "إنشاء عناوين وفقرات نصية واضحة.",
+        meta: "5 min • Beginner", code: "<h3>CodeSpace</h3>\n<p>First HTML paragraph.</p>", runnable: true,
+        quiz: {
+          qEn: "Which HTML tag defines a paragraph?", qAr: "ما الوسم الخاص بالفقرة في HTML؟",
+          opts: [{ v: "p", tEn: "<p>", tAr: "<p>" }, { v: "img", tEn: "<img>", tAr: "<img>" }], ans: "p"
+        }
+      },
+      {
+        id: "s1-l2", stage: 1, order: 2, lang: "JS", badge: "CORE SKILLS", icon: "JS",
+        titleEn: "Variables & Text Output", titleAr: "المتغيرات وعرض النصوص في JS",
+        descEn: "Store values in variables and render text on screen.", descAr: "تخزين قيمة داخل متغير وعرضها.",
+        meta: "6 min • Beginner", code: "<p id=\"out\"></p>\n<button onclick=\"const msg='Hello JS';document.getElementById('out').textContent=msg\">Run</button>", runnable: true,
+        quiz: {
+          qEn: "Which keyword declares a constant variable?", qAr: "أي كلمة تعرّف متغيراً ثابتاً في JS؟",
+          opts: [{ v: "const", tEn: "const", tAr: "const" }, { v: "cout", tEn: "cout", tAr: "cout" }], ans: "const"
+        }
+      },
+      {
+        id: "s1-l3", stage: 1, order: 3, lang: "CPP", badge: "CORE SKILLS", icon: "01",
+        titleEn: "C++ Output & main()", titleAr: "الطباعة ودالة main في C++",
+        descEn: "Write a minimal C++ program and print output.", descAr: "كتابة برنامج C++ أساسي وطباعة نص.",
+        meta: "7 min • Beginner", code: "#include <iostream>\nusing namespace std;\n\nint main() {\n  cout << \"Hello C++\" << endl;\n  return 0;\n}", runnable: false,
+        quiz: {
+          qEn: "Which stream prints to console in C++?", qAr: "أي أداة تطبع في C++؟",
+          opts: [{ v: "cout", tEn: "cout", tAr: "cout" }, { v: "querySelector", tEn: "querySelector", tAr: "querySelector" }], ans: "cout"
+        }
+      },
+      {
+        id: "s1-l4", stage: 1, order: 4, lang: "HTML", badge: "PRACTICE", icon: "<a>",
+        titleEn: "Links & Bullet Lists", titleAr: "الروابط والقوائم في HTML",
+        descEn: "Group items in lists and add interactive links.", descAr: "تنظيم العناصر في قوائم وروابط.",
+        meta: "6 min • Beginner", code: "<ul>\n  <li><a href=\"#\" onclick=\"alert('Clicked');return false;\">Link item</a></li>\n  <li>Second item</li>\n</ul>", runnable: true,
+        quiz: {
+          qEn: "Which tag creates a hyperlink?", qAr: "أي وسم ينشئ رابطاً في HTML؟",
+          opts: [{ v: "a", tEn: "<a>", tAr: "<a>" }, { v: "br", tEn: "<br>", tAr: "<br>" }], ans: "a"
+        }
+      },
+      {
+        id: "s1-l5", stage: 1, order: 5, lang: "JS", badge: "PRACTICE", icon: "+-",
+        titleEn: "Arithmetic in JavaScript", titleAr: "العمليات الحسابية في JS",
+        descEn: "Calculate values dynamically from user inputs.", descAr: "حساب القيم تلقائياً من المدخلات.",
+        meta: "6 min • Beginner", code: "<input id=\"a\" type=\"number\" value=\"4\" style=\"width:70px;\" /> +\n<input id=\"b\" type=\"number\" value=\"5\" style=\"width:70px;\" />\n<button onclick=\"document.getElementById('sum').textContent=Number(document.getElementById('a').value)+Number(document.getElementById('b').value)\">=</button>\n<strong id=\"sum\">9</strong>", runnable: true,
+        quiz: {
+          qEn: "Which operator multiplies numbers in JS?", qAr: "ما رمز الضرب في JavaScript؟",
+          opts: [{ v: "mul", tEn: "*", tAr: "*" }, { v: "mod", tEn: "%", tAr: "%" }], ans: "mul"
+        }
+      },
+      {
+        id: "s2-l1", stage: 2, order: 1, lang: "CPP", badge: "CORE SKILLS", icon: ">>",
+        titleEn: "Input with cin in C++", titleAr: "قراءة المدخلات cin في C++",
+        descEn: "Read numeric input and compute a result.", descAr: "استقبال قيمة رقمية وحساب نتيجة.",
+        meta: "7 min • Beginner", code: "#include <iostream>\nusing namespace std;\n\nint main() {\n  int n = 0;\n  cin >> n;\n  cout << n * 2 << endl;\n  return 0;\n}", runnable: false,
+        quiz: {
+          qEn: "Which stream reads input in C++?", qAr: "ما أداة القراءة في C++؟",
+          opts: [{ v: "cin", tEn: "cin", tAr: "cin" }, { v: "innerText", tEn: "innerText", tAr: "innerText" }], ans: "cin"
+        }
+      },
+      {
+        id: "s2-l2", stage: 2, order: 2, lang: "HTML", badge: "MINI PROJECT", icon: "[ ]",
+        titleEn: "Forms & Action Buttons", titleAr: "النماذج والأزرار في HTML",
+        descEn: "Capture input text and trigger an action.", descAr: "التقاط نص الإدخال عند ضغط الزر.",
+        meta: "6 min • Beginner", code: "<input id=\"uName\" placeholder=\"Your name\" />\n<button onclick=\"document.getElementById('greet').textContent='Hi ' + (document.getElementById('uName').value || 'Maker')\">Greet</button>\n<p id=\"greet\"></p>", runnable: true,
+        quiz: {
+          qEn: "Which tag creates a button?", qAr: "أي وسم ينشئ زراً؟",
+          opts: [{ v: "btn", tEn: "<button>", tAr: "<button>" }, { v: "hr", tEn: "<hr>", tAr: "<hr>" }], ans: "btn"
+        }
+      },
+      {
+        id: "s2-l3", stage: 2, order: 3, lang: "JS", badge: "CORE SKILLS", icon: "?",
+        titleEn: "Conditions (if / else)", titleAr: "الجمل الشرطية if / else في JS",
+        descEn: "Branch logic based on numeric or text checks.", descAr: "تحديد النتيجة بناءً على شرط.",
+        meta: "7 min • Beginner", code: "<input id=\"score\" type=\"number\" value=\"70\" />\n<button onclick=\"const s=Number(document.getElementById('score').value);document.getElementById('st').textContent=s>=50?'Pass':'Retry'\">Check</button>\n<p id=\"st\"></p>", runnable: true,
+        quiz: {
+          qEn: "What does if/else do?", qAr: "ما وظيفة if / else؟",
+          opts: [{ v: "branch", tEn: "Runs code when a condition matches", tAr: "تنفيذ كود حسب تحقق شرط" }, { v: "style", tEn: "Adds CSS borders", tAr: "إضافة حدود CSS" }], ans: "branch"
+        }
+      },
+      {
+        id: "s2-l4", stage: 2, order: 4, lang: "CPP", badge: "PRACTICE", icon: ">",
+        titleEn: "Comparisons in C++", titleAr: "المقارنات الشرطية في C++",
+        descEn: "Compare variables using relational operators.", descAr: "مقارنة القيم في C++.",
+        meta: "7 min • Beginner", code: "#include <iostream>\nusing namespace std;\n\nint main() {\n  int x = 15, y = 10;\n  if (x > y) cout << \"X is bigger\" << endl;\n  return 0;\n}", runnable: false,
+        quiz: {
+          qEn: "Which condition checks greater than?", qAr: "أي تعبير يختبر الأكبر من؟",
+          opts: [{ v: "gt", tEn: "x > y", tAr: "x > y" }, { v: "set", tEn: "x = y", tAr: "x = y" }], ans: "gt"
+        }
+      },
+      {
+        id: "s2-l5", stage: 2, order: 5, lang: "HTML", badge: "PRACTICE", icon: "TB",
+        titleEn: "Structured Data Tables", titleAr: "الجداول المنظمة في HTML",
+        descEn: "Present rows and columns cleanly.", descAr: "عرض البيانات في صفوف وأعمدة.",
+        meta: "6 min • Beginner", code: "<table border=\"1\" cellpadding=\"6\" style=\"border-collapse:collapse;\">\n  <tr><th>Topic</th><th>Type</th></tr>\n  <tr><td>HTML</td><td>Structure</td></tr>\n</table>", runnable: true,
+        quiz: {
+          qEn: "Which tag creates a table row?", qAr: "أي وسم ينشئ صف جدول؟",
+          opts: [{ v: "tr", tEn: "<tr>", tAr: "<tr>" }, { v: "li", tEn: "<li>", tAr: "<li>" }], ans: "tr"
+        }
+      },
+      {
+        id: "s3-l1", stage: 3, order: 1, lang: "JS", badge: "PRACTICE", icon: "[]",
+        titleEn: "Arrays & Rendering Lists", titleAr: "المصفوفات وعرض العناصر في JS",
+        descEn: "Map array items into visible list elements.", descAr: "تحويل عناصر مصفوفة إلى قائمة.",
+        meta: "8 min • Next step", code: "<button onclick=\"const items=['HTML','JS','C++'];document.getElementById('listOut').innerHTML=items.map(i=>'<li>'+i+'</li>').join('')\">Render</button>\n<ul id=\"listOut\"></ul>", runnable: true,
+        quiz: {
+          qEn: "How is an array literal written?", qAr: "كيف تُكتب المصفوفة في JS؟",
+          opts: [{ v: "arr", tEn: "[a, b, c]", tAr: "[a, b, c]" }, { v: "fn", tEn: "function()", tAr: "function()" }], ans: "arr"
+        }
+      },
+      {
+        id: "s3-l2", stage: 3, order: 2, lang: "CPP", badge: "CORE SKILLS", icon: "LP",
+        titleEn: "For Loops in C++", titleAr: "الحلقات التكرارية for في C++",
+        descEn: "Repeat statements a fixed number of times.", descAr: "تكرار العمليات لعدد محدد من المرات.",
+        meta: "8 min • Next step", code: "#include <iostream>\nusing namespace std;\n\nint main() {\n  for (int i = 1; i <= 5; i++) {\n    cout << i << \" \";\n  }\n  return 0;\n}", runnable: false,
+        quiz: {
+          qEn: "Why use a for loop?", qAr: "لماذا نستخدم حلقة for؟",
+          opts: [{ v: "loop", tEn: "Repeat steps a known number of times", tAr: "تكرار خطوات لعدد محدد من المرات" }, { v: "import", tEn: "Import images", tAr: "استيراد الصور" }], ans: "loop"
+        }
+      },
+      {
+        id: "s3-l3", stage: 3, order: 3, lang: "HTML", badge: "PORTFOLIO", icon: "UI",
+        titleEn: "Card Layout Blocks", titleAr: "بطاقات المحتوى في HTML",
+        descEn: "Build clean boxed cards with spacing.", descAr: "بناء بطاقات منظمة بهوامش ومسافات.",
+        meta: "7 min • Next step", code: "<div style=\"padding:14px;border:1px solid #334155;border-radius:10px;\">\n  <strong>Project Card</strong>\n  <p>Clean summary block.</p>\n</div>", runnable: true,
+        quiz: {
+          qEn: "Which style property sets inner padding?", qAr: "ما خاصية المسافة الداخلية؟",
+          opts: [{ v: "pad", tEn: "padding", tAr: "padding" }, { v: "href", tEn: "href", tAr: "href" }], ans: "pad"
+        }
+      },
+      {
+        id: "s3-l4", stage: 3, order: 4, lang: "JS", badge: "NEXT STEP", icon: "fn",
+        titleEn: "Functions & Return Values", titleAr: "الدوال وإرجاع القيم في JS",
+        descEn: "Encapsulate logic inside reusable functions.", descAr: "تنظيم المنطق داخل دوال قابلة لإعادة الاستخدام.",
+        meta: "8 min • Next step", code: "<button onclick=\"function calcSq(n){return n*n;}document.getElementById('sqOut').textContent='Square = '+calcSq(6)\">Square 6</button>\n<p id=\"sqOut\"></p>", runnable: true,
+        quiz: {
+          qEn: "What does return do inside a function?", qAr: "ماذا تفعل return داخل الدالة؟",
+          opts: [{ v: "ret", tEn: "Sends a result back to the caller", tAr: "إرجاع نتيجة إلى مكان الاستدعاء" }, { v: "reload", tEn: "Refreshes the browser tab", tAr: "تحديث التبويب" }], ans: "ret"
+        }
+      },
+      {
+        id: "s3-l5", stage: 3, order: 5, lang: "CPP", badge: "NEXT STEP", icon: "[]",
+        titleEn: "Arrays in C++", titleAr: "المصفوفات في C++",
+        descEn: "Store and print indexed values in C++.", descAr: "تخزين عناصر مفهرسة وطباعتها في C++.",
+        meta: "8 min • Next step", code: "#include <iostream>\nusing namespace std;\n\nint main() {\n  int arr[3] = {5, 10, 15};\n  for (int i = 0; i < 3; i++) {\n    cout << arr[i] << \" \";\n  }\n  return 0;\n}", runnable: false,
+        quiz: {
+          qEn: "What is the first index of a C++ array?", qAr: "ما فهرس أول عنصر في مصفوفة C++؟",
+          opts: [{ v: "zero", tEn: "0", tAr: "0" }, { v: "ten", tEn: "10", tAr: "10" }], ans: "zero"
+        }
+      }
+    ];
+
+    const KEYS = {
+      users: "cs_ui_users_v1",
+      session: "cs_ui_session_v1",
+      guest: "cs_ui_guest_v1",
+      lang: "cs_ui_lang_v1",
+      data: "cs_ui_data_v1"
+    };
+
+    function readJson(key, fb) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fb;
+      } catch (e) {
+        return fb;
+      }
+    }
+
+    function writeJson(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    function cloneObj(o) {
+      return JSON.parse(JSON.stringify(o));
+    }
+
+    function loadAppData() {
+      const saved = readJson(KEYS.data, null);
+      if (saved && Array.isArray(saved.stages) && Array.isArray(saved.lessons)) {
+        return {
+          config: Object.assign({}, DEFAULT_CONFIG, saved.config || {}),
+          stages: saved.stages,
+          lessons: saved.lessons
+        };
+      }
+      return {
+        config: cloneObj(DEFAULT_CONFIG),
+        stages: cloneObj(DEFAULT_STAGES),
+        lessons: cloneObj(DEFAULT_LESSONS)
+      };
+    }
+
+    let APP = loadAppData();
+    let lang = localStorage.getItem(KEYS.lang) || "en";
+    let activeStage = "ALL";
+    let expandedCodeId = null;
+    const quizNotes = {};
+
+    function saveAppData() {
+      writeJson(KEYS.data, APP);
+    }
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getUser() {
+      const u = localStorage.getItem(KEYS.session);
+      if (!u) return null;
+      const users = readJson(KEYS.users, {});
+      return users[u] ? u : null;
+    }
+
+    function emptyProg() {
+      return { done: [], passed: [], quiz: null };
+    }
+
+    function getProg() {
+      const u = getUser();
+      if (u) {
+        const users = readJson(KEYS.users, {});
+        const p = users[u].progress || emptyProg();
+        return { done: p.done || [], passed: p.passed || [], quiz: p.quiz || null };
+      }
+      const g = readJson(KEYS.guest, emptyProg());
+      return { done: g.done || [], passed: g.passed || [], quiz: g.quiz || null };
+    }
+
+    function saveProg(p) {
+      const u = getUser();
+      if (u) {
+        const users = readJson(KEYS.users, {});
+        if (users[u]) {
+          users[u].progress = p;
+          writeJson(KEYS.users, users);
+        }
+      } else {
+        writeJson(KEYS.guest, p);
+      }
+    }
+
+    function orderedLessons(stageId) {
+      return APP.lessons
+        .filter(function (l) { return l.stage === stageId; })
+        .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+    }
+
+    function unlockedLesson(lesson, prog) {
+      const list = orderedLessons(lesson.stage);
+      const idx = list.findIndex(function (x) { return x.id === lesson.id; });
+      if (idx <= 0) return true;
+      return prog.passed.indexOf(list[idx - 1].id) !== -1;
+    }
+
+    function openPanel(panelId, label) {
+      document.querySelectorAll(".section-panel").forEach(function (sec) { sec.classList.remove("active"); });
+      document.getElementById(panelId).classList.add("active");
+      if (label) {
+        document.getElementById("pageHeadline").textContent = label;
+      }
+    }
+
+    document.querySelectorAll(".side-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll(".side-btn").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        const target = btn.getAttribute("data-panel");
+        const titleEl = btn.querySelector("span");
+        openPanel(target, titleEl ? titleEl.textContent : "");
+      });
+    });
+
+    document.getElementById("sidebarProfileBtn").addEventListener("click", function () {
+      document.getElementById("navAccount").click();
+    });
+
+    document.getElementById("quickAddBtn").addEventListener("click", function () {
+      document.getElementById("navBuilder").click();
+    });
+
+    function refreshFilters() {
+      const ar = lang === "ar";
+      const pills = document.getElementById("stagePills");
+      pills.innerHTML = [
+        "<button type=\"button\" class=\"pill " + (activeStage === "ALL" ? "active" : "") + "\" data-s=\"ALL\">" +
+          (ar ? "كل المراحل" : "All stages") +
+        "</button>"
+      ].concat(APP.stages.map(function (s) {
+        return "<button type=\"button\" class=\"pill " + (String(s.id) === activeStage ? "active" : "") + "\" data-s=\"" + s.id + "\">" +
+          esc(ar ? s.titleAr : s.titleEn) +
+        "</button>";
+      })).join("");
+
+      pills.querySelectorAll(".pill").forEach(function (p) {
+        p.addEventListener("click", function () {
+          activeStage = p.getAttribute("data-s");
+          refreshFilters();
+          renderLessons();
+        });
+      });
+
+      const lSel = document.getElementById("langSel");
+      const prevLang = lSel.value || "ALL";
+      const langs = [];
+      APP.lessons.forEach(function (l) {
+        if (langs.indexOf(l.lang) === -1) langs.push(l.lang);
+      });
+      lSel.innerHTML = "<option value=\"ALL\">" + (ar ? "كل اللغات" : "All languages") + "</option>" +
+        langs.map(function (x) { return "<option value=\"" + esc(x) + "\">" + esc(x) + "</option>"; }).join("");
+      lSel.value = langs.indexOf(prevLang) !== -1 ? prevLang : "ALL";
+
+      const qSel = document.getElementById("quizStageSel");
+      const prevQ = qSel.value || "ALL";
+      qSel.innerHTML = "<option value=\"ALL\">" + (ar ? "كل الدروس (" + APP.lessons.length + ")" : "All lessons (" + APP.lessons.length + ")") + "</option>" +
+        APP.stages.map(function (s) {
+          return "<option value=\"" + s.id + "\">" + esc(ar ? s.titleAr : s.titleEn) + "</option>";
+        }).join("");
+      qSel.value = prevQ;
+
+      const bSel = document.getElementById("lsStageSel");
+      bSel.innerHTML = APP.stages.map(function (s) {
+        return "<option value=\"" + s.id + "\">" + esc(ar ? s.titleAr : s.titleEn) + "</option>";
+      }).join("");
+    }
+
+    function applyText() {
+      const ar = lang === "ar";
+      document.documentElement.lang = ar ? "ar" : "en";
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+
+      document.getElementById("sideBrandName").textContent = APP.config.siteName;
+      document.getElementById("sideBrandSub").textContent = APP.config.subLine;
+      document.getElementById("sideBadge").textContent = APP.config.badgeText;
+      document.getElementById("sideTotalCount").textContent = String(APP.lessons.length);
+
+      document.getElementById("langBtn").textContent = ar ? "English" : "عربي";
+      document.getElementById("resetBtn").textContent = ar ? "تصفير التقدم" : "Reset progress";
+      document.getElementById("quickAddBtn").textContent = ar ? "+ إضافة درس" : "+ Add lesson";
+      document.getElementById("pageSubline").textContent = ar
+        ? APP.lessons.length + " درساً تفاعلياً في HTML و JS و C++"
+        : APP.lessons.length + " interactive lessons across HTML, JS, and C++";
+
+      document.getElementById("searchInp").placeholder = ar ? "ابحث عن درس أو لغة..." : "Search lessons or language...";
+      document.getElementById("runCodeBtn").textContent = ar ? "تشغيل" : "Run code";
+      document.getElementById("copyCodeBtn").textContent = ar ? "نسخ" : "Copy";
+
+      document.getElementById("cfgNameInp").value = APP.config.siteName;
+      document.getElementById("cfgSubInp").value = APP.config.subLine;
+
+      refreshFilters();
+      refreshStats();
+      renderLessons();
+      renderChallengeQuiz();
+    }
+
+    document.getElementById("langBtn").addEventListener("click", function () {
+      lang = lang === "ar" ? "en" : "ar";
+      localStorage.setItem(KEYS.lang, lang);
+      applyText();
+    });
+
+    function refreshStats() {
+      const ar = lang === "ar";
+      const u = getUser();
+      const prog = getProg();
+      const total = APP.lessons.length;
+      const doneCount = prog.done.filter(function (id) {
+        return APP.lessons.some(function (l) { return l.id === id; });
+      }).length;
+      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+      const guestLabel = ar ? "زائر" : "Guest";
+
+      document.getElementById("kpiUser").textContent = u || guestLabel;
+      document.getElementById("kpiDone").textContent = doneCount + " / " + total;
+      document.getElementById("kpiPct").textContent = pct + "%";
+      document.getElementById("progressBar").style.width = pct + "%";
+      document.getElementById("kpiQuiz").textContent = prog.quiz ? (prog.quiz.score + " / " + prog.quiz.total) : (ar ? "لم يُحل" : "Not taken");
+
+      document.getElementById("sideAvatar").textContent = (u || "M").charAt(0).toUpperCase();
+      document.getElementById("sideUserSub").textContent = (u || guestLabel) + " • Level " + Math.max(1, Math.floor(doneCount / 3) + 1);
+      document.getElementById("progDetails").textContent = ar
+        ? "الدروس المكتملة: " + doneCount + " من " + total + " (" + pct + "%) — الكويزات المجتازة: " + prog.passed.length
+        : "Completed: " + doneCount + " / " + total + " (" + pct + "%) — Passed lesson quizzes: " + prog.passed.length;
+
+      if (u) {
+        document.getElementById("authOutBox").style.display = "none";
+        document.getElementById("authInBox").style.display = "block";
+        document.getElementById("currentAccountLabel").textContent = u;
+        document.getElementById("currentAccountStats").textContent = doneCount + " / " + total + " lessons completed";
+      } else {
+        document.getElementById("authOutBox").style.display = "block";
+        document.getElementById("authInBox").style.display = "none";
+      }
+    }
+
+    function toggleCode(id) {
+      const prog = getProg();
+      const l = APP.lessons.find(function (x) { return x.id === id; });
+      if (!l || !unlockedLesson(l, prog)) return;
+      expandedCodeId = expandedCodeId === id ? null : id;
+      renderLessons();
+    }
+
+    function toggleDone(id) {
+      const prog = getProg();
+      const l = APP.lessons.find(function (x) { return x.id === id; });
+      if (!l || !unlockedLesson(l, prog)) return;
+      prog.done = prog.done.indexOf(id) !== -1
+        ? prog.done.filter(function (x) { return x !== id; })
+        : prog.done.concat(id);
+      saveProg(prog);
+      refreshStats();
+      renderLessons();
+    }
+
+    function runInLab(id) {
+      const prog = getProg();
+      const l = APP.lessons.find(function (x) { return x.id === id; });
+      if (!l || !l.runnable || !unlockedLesson(l, prog)) return;
+      document.getElementById("codeEditor").value = l.code;
+      renderPreview();
+      document.getElementById("navLab").click();
+    }
+
+    function checkLessonQuiz(id) {
+      const ar = lang === "ar";
+      const prog = getProg();
+      const l = APP.lessons.find(function (x) { return x.id === id; });
+      if (!l || !unlockedLesson(l, prog)) return;
+      const picked = document.querySelector('input[name="lq_' + id + '"]:checked');
+      if (!picked) {
+        quizNotes[id] = { ok: false, msg: ar ? "اختر إجابة أولاً." : "Pick an answer first." };
+        renderLessons();
+        return;
+      }
+      if (picked.value === l.quiz.ans) {
+        if (prog.passed.indexOf(id) === -1) prog.passed.push(id);
+        if (prog.done.indexOf(id) === -1) prog.done.push(id);
+        saveProg(prog);
+        refreshStats();
+        quizNotes[id] = { ok: true, msg: ar ? "صحيح! تم فتح الدرس التالي ✓" : "Correct! Next lesson unlocked ✓" };
+      } else {
+        quizNotes[id] = { ok: false, msg: ar ? "إجابة غير صحيحة." : "Try again." };
+      }
+      renderLessons();
+    }
+
+    function renderLessons() {
+      const ar = lang === "ar";
+      const q = document.getElementById("searchInp").value.trim().toLowerCase();
+      const lg = document.getElementById("langSel").value;
+      const prog = getProg();
+      const box = document.getElementById("stagesList");
+
+      const stages = APP.stages.filter(function (s) {
+        return activeStage === "ALL" || String(s.id) === activeStage;
+      });
+
+      const html = stages.map(function (st) {
+        const items = orderedLessons(st.id).filter(function (item) {
+          const okLang = lg === "ALL" || item.lang === lg;
+          const title = ar ? item.titleAr : item.titleEn;
+          const desc = ar ? item.descAr : item.descEn;
+          const okQ = title.toLowerCase().indexOf(q) !== -1 || desc.toLowerCase().indexOf(q) !== -1 || item.lang.toLowerCase().indexOf(q) !== -1;
+          return okLang && okQ;
+        });
+
+        if (!items.length) return "";
+
+        const cards = items.map(function (item, i) {
+          const isOpen = unlockedLesson(item, prog);
+          const isDone = prog.done.indexOf(item.id) !== -1;
+          const showCode = isOpen && expandedCodeId === item.id;
+          const note = quizNotes[item.id];
+          const title = ar ? item.titleAr : item.titleEn;
+          const desc = ar ? item.descAr : item.descEn;
+          const qText = ar ? item.quiz.qAr : item.quiz.qEn;
+
+          const opts = item.quiz.opts.map(function (o) {
+            return "<label class=\"opt-label\"><input type=\"radio\" name=\"lq_" + item.id + "\" value=\"" + esc(o.v) + "\" " + (!isOpen ? "disabled" : "") + " /><span>" + esc(ar ? o.tAr : o.tEn) + "</span></label>";
+          }).join("");
+
+          return (
+            "<article class=\"course-card " + (isDone ? "done" : "") + " " + (!isOpen ? "locked" : "") + "\">" +
+              "<div>" +
+                "<div class=\"card-top-row\">" +
+                  "<div style=\"display:flex;align-items:center;gap:8px;\">" +
+                    "<div class=\"icon-box\">" + esc(item.icon || item.lang) + "</div>" +
+                    "<span class=\"tag-chip\">" + esc(item.lang) + " • #" + (item.order || (i + 1)) + "</span>" +
+                  "</div>" +
+                  "<span class=\"tag-chip\">" + esc(item.badge || "LESSON") + "</span>" +
+                "</div>" +
+                "<h3 class=\"card-title\">" + esc(title) + "</h3>" +
+                "<p class=\"card-desc\">" + esc(desc) + "</p>" +
+                (!isOpen ? "<p class=\"warn\" style=\"margin:0 0 8px;font-size:12px;\">" + (ar ? "مغلق — حل كويز الدرس السابق" : "Locked — pass previous quiz") + "</p>" : "") +
+                (showCode ? "<pre><code>" + esc(item.code) + "</code></pre>" : "") +
+                "<div class=\"quiz-box\">" +
+                  "<div style=\"font-size:12.5px;font-weight:700;\">" + esc(qText) + "</div>" +
+                  opts +
+                  "<div style=\"margin-top:8px;\">" +
+                    "<button type=\"button\" class=\"btn-primary\" style=\"padding:5px 10px;font-size:11.5px;\" " + (!isOpen ? "disabled" : "") + " onclick=\"checkLessonQuiz('" + item.id + "')\">" +
+                      (ar ? "تحقق وافتح التالي" : "Check & unlock") +
+                    "</button>" +
+                  "</div>" +
+                  (note ? "<div class=\"" + (note.ok ? "ok" : "err") + "\" style=\"font-size:12px;margin-top:5px;\">" + esc(note.msg) + "</div>" : "") +
+                "</div>" +
+              "</div>" +
+              "<div>" +
+                "<div class=\"toolbar\" style=\"margin-bottom:8px;\">" +
+                  "<button type=\"button\" " + (!isOpen ? "disabled" : "") + " onclick=\"toggleCode('" + item.id + "')\">" + (showCode ? (ar ? "إخفاء الكود" : "Hide code") : (ar ? "عرض الكود" : "View code")) + "</button>" +
+                  (item.runnable ? "<button type=\"button\" class=\"btn-primary\" " + (!isOpen ? "disabled" : "") + " onclick=\"runInLab('" + item.id + "')\">" + (ar ? "جرّب" : "Try") + "</button>" : "") +
+                  "<button type=\"button\" class=\"" + (isDone ? "btn-done" : "") + "\" " + (!isOpen ? "disabled" : "") + " onclick=\"toggleDone('" + item.id + "')\">" + (isDone ? (ar ? "مكتمل ✓" : "Done ✓") : (ar ? "إتمام" : "Complete")) + "</button>" +
+                "</div>" +
+                "<div class=\"card-meta-row\"><span>" + esc(item.meta || "Lesson") + "</span><span>" + (isOpen ? (ar ? "مفتوح" : "Unlocked") : (ar ? "مغلق" : "Locked")) + "</span></div>" +
+              "</div>" +
+            "</article>"
+          );
+        }).join("");
+
+        return "<div class=\"stage-header\"><h2>" + esc(ar ? st.titleAr : st.titleEn) + "</h2><span class=\"tag-chip\">" + items.length + "</span></div><div class=\"cards-grid\">" + cards + "</div>";
+      }).join("");
+
+      box.innerHTML = html || "<div class=\"panel-card\"><p style=\"margin:0;\">No matching lessons.</p></div>";
+    }
+
+    document.getElementById("searchInp").addEventListener("input", renderLessons);
+    document.getElementById("langSel").addEventListener("change", renderLessons);
+
+    function renderPreview() {
+      const code = document.getElementById("codeEditor").value;
+      const frame = document.getElementById("codePreview");
+      const doc = frame.contentDocument || frame.contentWindow.document;
+      doc.open();
+      doc.write("<!DOCTYPE html><html><head><meta charset=\"UTF-8\"></head><body style=\"font-family:Segoe UI,Tahoma,sans-serif;padding:12px;\">" + code + "</body></html>");
+      doc.close();
+    }
+
+    document.getElementById("runCodeBtn").addEventListener("click", renderPreview);
+    document.getElementById("copyCodeBtn").addEventListener("click", function () {
+      const val = document.getElementById("codeEditor").value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(function () {
+          document.getElementById("copyStatus").textContent = "Copied ✓";
+        });
+      }
+    });
+
+    function currentQuizPool() {
+      const ar = lang === "ar";
+      const sel = document.getElementById("quizStageSel").value;
+      const base = sel === "ALL" ? APP.lessons : APP.lessons.filter(function (l) { return String(l.stage) === sel; });
+      return base.map(function (l) {
+        return {
+          name: "fq_" + l.id,
+          q: (ar ? l.titleAr : l.titleEn) + ": " + (ar ? l.quiz.qAr : l.quiz.qEn),
+          opts: l.quiz.opts.map(function (o) { return { v: o.v, t: ar ? o.tAr : o.tEn }; }),
+          ans: l.quiz.ans
+        };
+      });
+    }
+
+    function renderChallengeQuiz() {
+      const list = currentQuizPool();
+      document.getElementById("fullQuizResult").textContent = "";
+      document.getElementById("fullQuizList").innerHTML = list.map(function (item, idx) {
+        const opts = item.opts.map(function (o) {
+          return "<label class=\"q-opt\"><input type=\"radio\" name=\"" + item.name + "\" value=\"" + esc(o.v) + "\" /><span>" + esc(o.t) + "</span></label>";
+        }).join("");
+        return "<div class=\"q-card\"><div style=\"font-weight:700;\">" + (idx + 1) + ". " + esc(item.q) + "</div><div>" + opts + "</div></div>";
+      }).join("");
+    }
+
+    document.getElementById("quizStageSel").addEventListener("change", renderChallengeQuiz);
+    document.getElementById("clearFullQuizBtn").addEventListener("click", function () {
+      document.getElementById("fullQuizForm").reset();
+      document.getElementById("fullQuizResult").textContent = "";
+    });
+
+    document.getElementById("fullQuizForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const list = currentQuizPool();
+      const out = document.getElementById("fullQuizResult");
+      let score = 0;
+      for (let i = 0; i < list.length; i++) {
+        const picked = document.querySelector('input[name="' + list[i].name + '"]:checked');
+        if (!picked) {
+          out.textContent = "Please answer all questions first.";
+          out.className = "err";
+          return;
+        }
+        if (picked.value === list[i].ans) score++;
+      }
+      const p = getProg();
+      p.quiz = { score: score, total: list.length };
+      saveProg(p);
+      refreshStats();
+      out.textContent = "Score: " + score + " / " + list.length;
+      out.className = "ok";
+    });
+
+    document.getElementById("registerBtn").addEventListener("click", function () {
+      const u = document.getElementById("authUser").value.trim();
+      const pw = document.getElementById("authPass").value;
+      if (u.length < 2 || pw.length < 4) {
+        document.getElementById("authFeedback").textContent = "Enter username (2+) and password (4+).";
+        return;
+      }
+      const users = readJson(KEYS.users, {});
+      if (users[u]) {
+        document.getElementById("authFeedback").textContent = "User already exists.";
+        return;
+      }
+      users[u] = { password: pw, progress: readJson(KEYS.guest, emptyProg()) };
+      writeJson(KEYS.users, users);
+      localStorage.setItem(KEYS.session, u);
+      document.getElementById("authPass").value = "";
+      refreshStats();
+      renderLessons();
+    });
+
+    document.getElementById("loginBtn").addEventListener("click", function () {
+      const u = document.getElementById("authUser").value.trim();
+      const pw = document.getElementById("authPass").value;
+      const users = readJson(KEYS.users, {});
+      if (!users[u] || users[u].password !== pw) {
+        document.getElementById("authFeedback").textContent = "Invalid credentials.";
+        return;
+      }
+      localStorage.setItem(KEYS.session, u);
+      document.getElementById("authPass").value = "";
+      refreshStats();
+      renderLessons();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", function () {
+      localStorage.removeItem(KEYS.session);
+      refreshStats();
+      renderLessons();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", function () {
+      saveProg(emptyProg());
+      Object.keys(quizNotes).forEach(function (k) { delete quizNotes[k]; });
+      expandedCodeId = null;
+      refreshStats();
+      renderLessons();
+    });
+
+    document.getElementById("saveCfgBtn").addEventListener("click", function () {
+      const n = document.getElementById("cfgNameInp").value.trim();
+      const s = document.getElementById("cfgSubInp").value.trim();
+      if (n) APP.config.siteName = n;
+      if (s) APP.config.subLine = s;
+      saveAppData();
+      applyText();
+      document.getElementById("cfgMsg").textContent = "Saved ✓";
+    });
+
+    document.getElementById("addStageBtn").addEventListener("click", function () {
+      const en = document.getElementById("stEnInp").value.trim();
+      const ar = document.getElementById("stArInp").value.trim() || en;
+      if (!en && !ar) return;
+      const nextId = APP.stages.reduce(function (m, x) { return Math.max(m, x.id); }, 0) + 1;
+      APP.stages.push({ id: nextId, titleEn: en || ar, titleAr: ar || en });
+      saveAppData();
+      document.getElementById("stEnInp").value = "";
+      document.getElementById("stArInp").value = "";
+      refreshFilters();
+      renderLessons();
+      document.getElementById("stageMsg").textContent = "Stage added ✓";
+    });
+
+    document.getElementById("addLessonBtn").addEventListener("click", function () {
+      const stage = Number(document.getElementById("lsStageSel").value);
+      const l = (document.getElementById("lsLangInp").value.trim() || "HTML").toUpperCase();
+      const badge = document.getElementById("lsBadgeInp").value.trim() || "PRACTICE";
+      const title = document.getElementById("lsTitleInp").value.trim();
+      const desc = document.getElementById("lsDescInp").value.trim() || "Interactive lesson";
+      const runnable = document.getElementById("lsRunSel").value === "true";
+      const code = document.getElementById("lsCodeInp").value.trim() || "<p>Lesson</p>";
+      const q = document.getElementById("lsQuizQInp").value.trim();
+      const okOpt = document.getElementById("lsOptOkInp").value.trim();
+      const noOpt = document.getElementById("lsOptNoInp").value.trim();
+      if (!title || !q || !okOpt || !noOpt) {
+        document.getElementById("lessonMsg").textContent = "Fill title, question, and both options.";
+        return;
+      }
+      const nextOrd = orderedLessons(stage).length + 1;
+      APP.lessons.push({
+        id: "custom_" + Date.now(),
+        stage: stage,
+        order: nextOrd,
+        lang: l,
+        badge: badge,
+        icon: l.slice(0, 2),
+        titleEn: title,
+        titleAr: title,
+        descEn: desc,
+        descAr: desc,
+        meta: "5 min • Custom",
+        code: code,
+        runnable: runnable,
+        quiz: {
+          qEn: q,
+          qAr: q,
+          opts: [{ v: "ok", tEn: okOpt, tAr: okOpt }, { v: "no", tEn: noOpt, tAr: noOpt }],
+          ans: "ok"
+        }
+      });
+      saveAppData();
+      document.getElementById("lsTitleInp").value = "";
+      document.getElementById("lsDescInp").value = "";
+      document.getElementById("lsCodeInp").value = "";
+      document.getElementById("lsQuizQInp").value = "";
+      document.getElementById("lsOptOkInp").value = "";
+      document.getElementById("lsOptNoInp").value = "";
+      refreshFilters();
+      refreshStats();
+      renderLessons();
+      renderChallengeQuiz();
+      document.getElementById("lessonMsg").textContent = "Lesson added ✓";
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", function () {
+      document.getElementById("jsonBox").value = JSON.stringify(APP, null, 2);
+      document.getElementById("jsonMsg").textContent = "Exported JSON.";
+    });
+
+    document.getElementById("importJsonBtn").addEventListener("click", function () {
+      try {
+        const parsed = JSON.parse(document.getElementById("jsonBox").value);
+        if (!parsed || !Array.isArray(parsed.stages) || !Array.isArray(parsed.lessons)) throw new Error("bad");
+        APP = { config: Object.assign({}, DEFAULT_CONFIG, parsed.config || {}), stages: parsed.stages, lessons: parsed.lessons };
+        saveAppData();
+        applyText();
+        document.getElementById("jsonMsg").textContent = "Imported ✓";
+      } catch (e) {
+        document.getElementById("jsonMsg").textContent = "Invalid JSON.";
+      }
+    });
+
+    document.getElementById("resetDefaultDataBtn").addEventListener("click", function () {
+      localStorage.removeItem(KEYS.data);
+      APP = loadAppData();
+      applyText();
+      document.getElementById("jsonMsg").textContent = "Defaults restored ✓";
+    });
+
+    document.getElementById("codeEditor").value = APP.lessons[0] ? APP.lessons[0].code : "";
+    applyText();
+    renderPreview();
+  </script>
+</body>
+</html>
